@@ -27,9 +27,9 @@ public class Jogo {
         pilhaJogo = new Pilha();
 
         jogadores[0] = new Jogador("Jogador");
-        jogadores[1] = new Bots("bot 1");
-        jogadores[2] = new Bots("bot 2");
-        jogadores[3] = new Bots("bot 3");
+        jogadores[1] = new Jogador("bot 1");
+        jogadores[2] = new Jogador("bot 2");
+        jogadores[3] = new Jogador("bot 3");
 
         baralho.embaralhar();
 
