@@ -4,14 +4,12 @@ package Uno;
 public class Jogador {
 
     private String nome;
-    private boolean bot;
 
     private Carta[] mao;
     private int quantidadeMao = 0;
 
-    public Jogador(String nome, boolean bot) {
+    public Jogador(String nome) {
         this.nome = nome;
-        this.bot = bot;
 
         mao = new Carta[108];
     }
@@ -58,7 +56,4 @@ public class Jogador {
         return nome;
     }
 
-    public boolean isBot() {
-        return bot;
-    }
 }

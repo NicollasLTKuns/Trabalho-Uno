@@ -11,6 +11,7 @@ public class Jogo {
     private Jogador[] jogadores = new Jogador[4];
 
     private int jogadorAtual = 0;
+    private int sentido = 1;
 
     private String corAtual;
 
@@ -126,17 +127,19 @@ public class Jogo {
         }
 
         // Identificar próximo jogador
-        int proximoJogador = (jogadorAtual + 1) % jogadores.length;
+        int proximoJogador = calcularProximoJogador(jogadorAtual);
 
         String valor = cartaJogada.getValor();
 
-        // Carta +2
+     // Carta +2
         if (valor.equals("+2")) {
 
             comprarParaJogador(proximoJogador, 2);
 
-            // O jogador atual continua jogando
+            jogadorAtual = calcularProximoJogador(proximoJogador);
+
             return true;
+
         }
 
         // Carta +4
@@ -144,20 +147,33 @@ public class Jogo {
 
             comprarParaJogador(proximoJogador, 4);
 
+            jogadorAtual = calcularProximoJogador(proximoJogador);
+
             return true;
+
         }
 
         // Bloqueio
         if (valor.equals("bloqueio")) {
+
+            jogadorAtual = calcularProximoJogador(proximoJogador);
+
             return true;
+
         }
 
-        // Inverter: com dois jogadores, equivale ao bloqueio
+        // Inverter
+     // Inverter
         if (valor.equals("inverter")) {
+            sentido = sentido * -1;
+
+            // Calcula o próximo jogador com o novo sentido
+            jogadorAtual = calcularProximoJogador(jogadorAtual);
+
             return true;
         }
-
-        // Próximo turno
+        
+        // Jogada normal: avançar para o próximo jogador
         jogadorAtual = proximoJogador;
 
         return true;
@@ -192,7 +208,7 @@ public class Jogo {
         }
 
         // Passar a vez
-        jogadorAtual = 1;
+        jogadorAtual = calcularProximoJogador(jogadorAtual);
 
         return carta != null;
     }
@@ -217,7 +233,9 @@ public class Jogo {
 
                 // Se for coringa, escolher a cor mais frequente
                 if (carta.getCor().equals("sem cor")) {
-                    corEscolhida = escolherCorBot();
+
+                    corEscolhida = escolherCorBot(bot);
+
                 }
 
                 executarJogada(i, corEscolhida);
@@ -234,15 +252,14 @@ public class Jogo {
         }
 
         // Passar a vez
-        jogadorAtual = 0;
+        jogadorAtual = calcularProximoJogador(jogadorAtual);
+        
     }
 
     // Escolher a cor mais frequente na mão do bot
-    private String escolherCorBot() {
+    private String escolherCorBot(Jogador bot) {
 
         int[] quantidadeCores = new int[4];
-
-        Jogador bot = jogadores[1];
 
         for (int i = 0; i < bot.getQuantidadeMao(); i++) {
 
@@ -251,23 +268,41 @@ public class Jogo {
             for (int j = 0; j < cores.length; j++) {
 
                 if (carta.getCor().equals(cores[j])) {
+
                     quantidadeCores[j]++;
+
                 }
+
             }
+
         }
 
         int maiorQuantidade = 0;
+
         int melhorCor = 0;
 
         for (int i = 0; i < quantidadeCores.length; i++) {
 
             if (quantidadeCores[i] > maiorQuantidade) {
+
                 maiorQuantidade = quantidadeCores[i];
+
                 melhorCor = i;
+
             }
+
         }
 
         return cores[melhorCor];
+
+    }
+    
+    // Identificar o próximo jogador
+    private int calcularProximoJogador(int atual) {
+
+        return (atual + sentido + jogadores.length)
+                % jogadores.length;
+
     }
 
     // Getters

@@ -299,13 +299,10 @@ public class Tela {
         painelMao.repaint();
     }
 
-    // Executar a vez do computador
- // Executar a vez dos computadores
+    // Executar a vez dos computadores
     private void executarTurnoBot() {
 
         if (jogo.isGameOver()) {
-
-            verificarVitoria();
             return;
 
         }
