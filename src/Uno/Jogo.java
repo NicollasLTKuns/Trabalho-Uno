@@ -8,7 +8,7 @@ public class Jogo {
     private Baralho baralho;
     private Pilha pilhaJogo;
 
-    private Jogador[] jogadores = new Jogador[2];
+    private Jogador[] jogadores = new Jogador[4];
 
     private int jogadorAtual = 0;
 
@@ -25,16 +25,18 @@ public class Jogo {
         baralho = new Baralho();
         pilhaJogo = new Pilha();
 
-        jogadores[0] = new Jogador("Jogador", false);
-        jogadores[1] = new Jogador("Computador", true);
+        jogadores[0] = new Jogador("Jogador");
+        jogadores[1] = new Bots("bot 1");
+        jogadores[2] = new Bots("bot 2");
+        jogadores[3] = new Bots("bot 3");
 
         baralho.embaralhar();
 
         // Distribuir 7 cartas para cada jogador
         for (int i = 0; i < 7; i++) {
-
-            jogadores[0].adicionarCarta(baralho.comprar());
-            jogadores[1].adicionarCarta(baralho.comprar());
+        	for (int j = 0; j < jogadores.length; j++) {
+        		jogadores[j].adicionarCarta(baralho.comprar());
+        	}
         }
 
         // Colocar a primeira carta na pilha
@@ -124,7 +126,7 @@ public class Jogo {
         }
 
         // Identificar próximo jogador
-        int proximoJogador = 1 - jogadorAtual;
+        int proximoJogador = (jogadorAtual + 1) % jogadores.length;
 
         String valor = cartaJogada.getValor();
 
@@ -198,11 +200,11 @@ public class Jogo {
     // Jogada automática do computador
     public void jogarBot() {
 
-        if (jogoFinalizado || jogadorAtual != 1) {
+        if (jogoFinalizado || jogadorAtual == 0) {
             return;
         }
 
-        Jogador bot = jogadores[1];
+        Jogador bot = jogadores[jogadorAtual];
 
         // Procurar uma carta válida
         for (int i = 0; i < bot.getQuantidadeMao(); i++) {
@@ -305,5 +307,11 @@ public class Jogo {
         }
 
         return jogadores[jogadorAtual].getNome();
+    }
+    
+    public Jogador getJogador(int indice) {
+
+        return jogadores[indice];
+
     }
 }

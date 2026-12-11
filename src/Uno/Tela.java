@@ -17,7 +17,8 @@ public class Tela {
     private JButton botaoBaralho;
 
     private JLabel textoPilhaJogo;
-    private JLabel textoBot;
+    private JPanel painelBots;
+    private JLabel[] textosBots = new JLabel[3];
     private JLabel textoStatus;
 
     private Jogo jogo;
@@ -64,12 +65,22 @@ public class Tela {
 
         rolagemMao.setPreferredSize(new Dimension(950, 220));
 
-        // Informações do bot
-        textoBot = new JLabel("", SwingConstants.CENTER);
+     // Informações dos bots
+        painelBots = new JPanel(new GridLayout(1, 3, 20, 10));
 
-        textoBot.setFont(new Font("Arial", Font.BOLD, 22));
+        for (int i = 0; i < textosBots.length; i++) {
 
-        janela.add(textoBot, BorderLayout.NORTH);
+            textosBots[i] = new JLabel("", SwingConstants.CENTER);
+
+            textosBots[i].setFont(
+                new Font("Arial", Font.BOLD, 20)
+            );
+
+            painelBots.add(textosBots[i]);
+
+        }
+
+        janela.add(painelBots, BorderLayout.NORTH);
 
         // Botão de compra
         botaoBaralho = new JButton("COMPRAR");
@@ -130,13 +141,19 @@ public class Tela {
     // Atualizar toda a interface
     public void atualizarTela() {
 
-        Jogador humano = jogo.getJogadorHumano();
-        Jogador bot = jogo.getJogadorBot();
+    	Jogador humano = jogo.getJogadorHumano();
 
-        // Atualizar quantidade de cartas do bot
-        textoBot.setText(
-            "COMPUTADOR - " + bot.getQuantidadeMao() + " cartas"
-        );
+    	// Atualizar quantidade de cartas dos bots
+    	for (int i = 0; i < textosBots.length; i++) {
+
+    	    Jogador bot = jogo.getJogador(i + 1);
+
+    	    textosBots[i].setText(
+    	        bot.getNome() + " - "
+    	        + bot.getQuantidadeMao() + " cartas"
+    	    );
+
+    	}
 
         // Atualizar carta do topo
         Carta topo = jogo.getTopoJogo();
@@ -283,14 +300,18 @@ public class Tela {
     }
 
     // Executar a vez do computador
+ // Executar a vez dos computadores
     private void executarTurnoBot() {
 
         if (jogo.isGameOver()) {
+
             verificarVitoria();
             return;
+
         }
 
-        if (jogo.getJogadorAtualIndex() != 1) {
+        // Se for a vez do humano, não executar
+        if (jogo.getJogadorAtualIndex() == 0) {
             return;
         }
 
@@ -301,7 +322,7 @@ public class Tela {
             timer.stop();
 
             if (!jogo.isGameOver()
-                    && jogo.getJogadorAtualIndex() == 1) {
+                    && jogo.getJogadorAtualIndex() != 0) {
 
                 jogo.jogarBot();
 
@@ -309,17 +330,22 @@ public class Tela {
 
                 verificarVitoria();
 
-                // Se o bot continuar com a vez, jogar novamente
+                // Verificar se ainda é a vez de algum bot
                 if (!jogo.isGameOver()
-                        && jogo.getJogadorAtualIndex() == 1) {
+                        && jogo.getJogadorAtualIndex() != 0) {
 
                     executarTurnoBot();
+
                 }
+
             }
+
         });
 
         temporizador.setRepeats(false);
+
         temporizador.start();
+
     }
 
     // Verificar se alguém venceu
